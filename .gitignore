@@ -8,3 +8,5 @@ firmware/src/config.h
 .impeccable/mocks/
 .impeccable/questions/
 .impeccable/review/
+.vercel
+.env*
