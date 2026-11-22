@@ -12,5 +12,12 @@ struct Reading {
   bool air_warming;
 };
 
+struct SanitizeResult {
+  bool pressureBad;  // the BMP180 returned an impossible value: re-initialise it
+};
+// Replaces readings the database would reject (or that cannot be real) with NAN so the
+// rest of the row still posts. An all-zero DHT11 frame (0 degrees, 0 %RH) counts as a failed read.
+SanitizeResult sanitize(Reading& r);
+
 size_t buildPayload(const Reading& r, char* buf, size_t cap);
 bool isAirWarming(uint32_t uptime_ms);

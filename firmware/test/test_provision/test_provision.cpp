@@ -56,6 +56,16 @@ void test_ap_name_uses_last_two_mac_bytes() {
   TEST_ASSERT_EQUAL_STRING("IoTHouse-2420", out);
 }
 
+void test_efuse_mac_is_reversed_into_display_order() {
+  // ESP.getEfuseMac() packs 1c:c3:ab:fa:24:20 with the first byte in the lowest bits.
+  TEST_ASSERT_TRUE(0x1cc3abfa2420ULL == macFromEfuse(0x2024faabc31cULL));
+}
+void test_ap_name_from_efuse_mac_uses_the_end_of_the_address() {
+  char out[24];
+  apName(macFromEfuse(0x2024faabc31cULL), out, sizeof out);
+  TEST_ASSERT_EQUAL_STRING("IoTHouse-2420", out);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_credentials_accept_wpa_password);
@@ -69,5 +79,7 @@ int main() {
   RUN_TEST(test_connected_never_opens_portal);
   RUN_TEST(test_retry_saved_network_every_minute_while_portal_open);
   RUN_TEST(test_ap_name_uses_last_two_mac_bytes);
+  RUN_TEST(test_efuse_mac_is_reversed_into_display_order);
+  RUN_TEST(test_ap_name_from_efuse_mac_uses_the_end_of_the_address);
   return UNITY_END();
 }

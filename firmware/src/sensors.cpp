@@ -36,8 +36,7 @@ void sensorsBegin() {
   pinMode(PIN_RAIN_PWR, OUTPUT);
   digitalWrite(PIN_RAIN_PWR, LOW);
   analogReadResolution(12);
-  analogSetPinAttenuation(PIN_AIR, ADC_11db);
-  analogSetPinAttenuation(PIN_RAIN, ADC_11db);
+  analogSetAttenuation(ADC_11db);  // all ADC pins: 0 to about 3.1 V
 }
 
 Reading sensorsRead(uint32_t uptime_ms) {
@@ -48,9 +47,10 @@ Reading sensorsRead(uint32_t uptime_ms) {
   r.pressure_pa = bmpOk ? static_cast<float>(bmp.readPressure()) : NAN;
   r.air_raw = readAnalogMean(PIN_AIR);
   digitalWrite(PIN_RAIN_PWR, HIGH);
-  delay(10);
+  delay(100);  // the module needs time to settle after power-up
   r.rain_raw = readAnalogMean(PIN_RAIN);
   digitalWrite(PIN_RAIN_PWR, LOW);
   r.air_warming = isAirWarming(uptime_ms);
+  if (sanitize(r).pressureBad) bmpOk = false;  // the library returns garbage on I2C errors: re-check the chip next tick
   return r;
 }

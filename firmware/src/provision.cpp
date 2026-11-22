@@ -90,7 +90,7 @@ void portalStart() {
   WiFi.scanDelete();
 
   char name[24];
-  apName(ESP.getEfuseMac(), name, sizeof name);
+  apName(macFromEfuse(ESP.getEfuseMac()), name, sizeof name);
   WiFi.softAP(name);  // open on purpose: the portal only runs while no WiFi is available
   dns.start(53, "*", WiFi.softAPIP());
   server.on("/", HTTP_GET, handleRoot);

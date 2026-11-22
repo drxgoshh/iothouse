@@ -41,3 +41,18 @@ size_t buildPayload(const Reading& r, char* buf, size_t cap) {
 }
 
 bool isAirWarming(uint32_t uptime_ms) { return uptime_ms < 60000; }
+
+SanitizeResult sanitize(Reading& r) {
+  SanitizeResult res{false};
+  if (!std::isnan(r.pressure_pa) && (r.pressure_pa < 30000.0f || r.pressure_pa > 110000.0f)) {
+    r.pressure_pa = NAN;
+    res.pressureBad = true;
+  }
+  if (!std::isnan(r.humidity) && r.humidity == 0.0f) {
+    r.temp_c = NAN;
+    r.humidity = NAN;
+  }
+  if (!std::isnan(r.temp_c) && (r.temp_c < -40.0f || r.temp_c > 85.0f)) r.temp_c = NAN;
+  if (!std::isnan(r.humidity) && (r.humidity < 0.0f || r.humidity > 100.0f)) r.humidity = NAN;
+  return res;
+}

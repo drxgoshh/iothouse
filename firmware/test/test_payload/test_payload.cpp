@@ -44,6 +44,53 @@ void test_warmup_boundary() {
   TEST_ASSERT_FALSE(isAirWarming(60000));
 }
 
+void test_sanitize_keeps_good_readings() {
+  Reading r = full();
+  SanitizeResult res = sanitize(r);
+  TEST_ASSERT_FALSE(res.pressureBad);
+  TEST_ASSERT_EQUAL_FLOAT(101325.0f, r.pressure_pa);
+  TEST_ASSERT_EQUAL_FLOAT(21.5f, r.temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(40.0f, r.humidity);
+}
+void test_sanitize_drops_garbage_pressure_and_flags_the_sensor() {
+  Reading r = full();
+  r.pressure_pa = 185135.0f;  // what a failed I2C read returned on the bench
+  SanitizeResult res = sanitize(r);
+  TEST_ASSERT_TRUE(res.pressureBad);
+  TEST_ASSERT_TRUE(std::isnan(r.pressure_pa));
+  r = full();
+  r.pressure_pa = 29999.0f;
+  TEST_ASSERT_TRUE(sanitize(r).pressureBad);
+}
+void test_sanitize_missing_pressure_is_not_bad() {
+  Reading r = full();
+  r.pressure_pa = NAN;
+  TEST_ASSERT_FALSE(sanitize(r).pressureBad);
+}
+void test_sanitize_drops_out_of_range_temperature_and_humidity() {
+  Reading r = full();
+  r.temp_c = 90.0f;
+  r.humidity = 101.0f;
+  sanitize(r);
+  TEST_ASSERT_TRUE(std::isnan(r.temp_c));
+  TEST_ASSERT_TRUE(std::isnan(r.humidity));
+}
+void test_sanitize_treats_all_zero_dht_frame_as_failed_read() {
+  Reading r = full();
+  r.temp_c = 0.0f;
+  r.humidity = 0.0f;  // a DHT11 cannot measure 0 %RH: this is an empty frame that passed the checksum
+  sanitize(r);
+  TEST_ASSERT_TRUE(std::isnan(r.temp_c));
+  TEST_ASSERT_TRUE(std::isnan(r.humidity));
+}
+void test_sanitize_keeps_real_zero_degrees_with_real_humidity() {
+  Reading r = full();
+  r.temp_c = 0.0f;
+  r.humidity = 55.0f;
+  sanitize(r);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, r.temp_c);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_all_fields_present);
@@ -51,5 +98,11 @@ int main() {
   RUN_TEST(test_warming_flag_is_serialized);
   RUN_TEST(test_small_buffer_returns_zero);
   RUN_TEST(test_warmup_boundary);
+  RUN_TEST(test_sanitize_keeps_good_readings);
+  RUN_TEST(test_sanitize_drops_garbage_pressure_and_flags_the_sensor);
+  RUN_TEST(test_sanitize_missing_pressure_is_not_bad);
+  RUN_TEST(test_sanitize_drops_out_of_range_temperature_and_humidity);
+  RUN_TEST(test_sanitize_treats_all_zero_dht_frame_as_failed_read);
+  RUN_TEST(test_sanitize_keeps_real_zero_degrees_with_real_humidity);
   return UNITY_END();
 }

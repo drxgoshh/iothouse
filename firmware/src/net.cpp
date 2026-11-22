@@ -66,7 +66,10 @@ bool netPost(const char* json) {
   }
   WiFiClientSecure client;
   client.useBuiltinCACertBundle();
+  client.setHandshakeTimeout(10);  // seconds; the default is 120 and would freeze the loop
   HTTPClient http;
+  http.setConnectTimeout(5000);
+  http.setTimeout(8000);
   http.begin(client, String(SUPABASE_URL) + "/rest/v1/readings_live");
   http.addHeader("apikey", SUPABASE_ANON_KEY);
   http.addHeader("Authorization", String("Bearer ") + SUPABASE_ANON_KEY);

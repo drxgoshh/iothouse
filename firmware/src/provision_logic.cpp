@@ -45,3 +45,9 @@ bool shouldRetrySaved(bool hasSaved, uint32_t msSinceLastRetry) {
 void apName(uint64_t mac, char* out, size_t cap) {
   snprintf(out, cap, "IoTHouse-%04X", static_cast<unsigned>(mac & 0xFFFF));
 }
+
+uint64_t macFromEfuse(uint64_t efuse) {
+  uint64_t mac = 0;
+  for (int i = 0; i < 6; i++) mac = (mac << 8) | ((efuse >> (8 * i)) & 0xFF);
+  return mac;
+}
