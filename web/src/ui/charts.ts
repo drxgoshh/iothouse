@@ -1,4 +1,5 @@
 import uPlot from 'uplot';
+import { formatNumber } from './format';
 
 export type Series = {
   x: number[];
@@ -55,14 +56,16 @@ export function createChart(el: HTMLElement, emptyText: string): Chart {
       const live = css('--live');
       const font = '11px "Martian Mono", ui-monospace, monospace';
       const axis = { stroke: chalk, font, grid: { stroke: grid, width: 1 }, ticks: { stroke: grid, width: 1 } };
-      const fmt = (v: number | null) => (v == null ? '—' : `${v.toFixed(digits)} ${unit}`);
+      const fmt = (v: number | null) => (v == null ? '—' : `${formatNumber(v, digits)} ${unit}`);
+      const day = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short' });
+      const clock = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' });
       const series2: uPlot.Series[] = [
         {},
         { label, stroke: live, width: 2, points: { show: false }, value: (_u, v) => fmt(v) },
       ];
       if (banded) {
-        series2.push({ stroke: 'transparent', points: { show: false }, label: 'High' });
-        series2.push({ stroke: 'transparent', points: { show: false }, label: 'Low' });
+        series2.push({ stroke: 'transparent', points: { show: false }, label: 'Maxim' });
+        series2.push({ stroke: 'transparent', points: { show: false }, label: 'Minim' });
       }
       plot = new uPlot(
         {
@@ -72,8 +75,8 @@ export function createChart(el: HTMLElement, emptyText: string): Chart {
           cursor: { points: { size: 7, fill: live, stroke: css('--ground') } },
           scales: { x: { time: true } },
           axes: [
-            { ...axis, space: 70 },
-            { ...axis, size: 58, values: (_u, vals) => vals.map((v) => v.toFixed(digits)) },
+            { ...axis, space: 70, values: (_u, vals, _i, _s, incr) => vals.map((v) => (incr >= 86400 ? day : clock).format(new Date(v * 1000))) },
+            { ...axis, size: 58, values: (_u, vals) => vals.map((v) => formatNumber(v, digits)) },
           ],
           series: series2,
           bands: banded ? [{ series: [2, 3], fill: `${live}26` }] : [],

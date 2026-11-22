@@ -1,32 +1,11 @@
-import type { Bucket, Reading } from '../data/types';
+import type { Reading } from '../data/types';
 import type { AnchorName, HouseScene } from '../house/scene';
 import { toVisuals } from '../house/visuals';
+import { describeAir, describeRain, formatNumber, pressureTrend } from './format';
+
+export { pressureTrend };
 
 const el = (id: string) => document.getElementById(id) as HTMLElement;
-const num = (v: number | null, digits: number) => (v === null ? '—' : v.toFixed(digits));
-
-export function describeRain(rain: number): string {
-  if (rain < 0.06) return 'Dry';
-  if (rain < 0.45) return 'Damp';
-  return 'Raining';
-}
-
-export function describeAir(haze: number): string {
-  if (haze < 0.25) return 'Clean';
-  if (haze < 0.6) return 'Fair';
-  return 'Poor';
-}
-
-// Pressure change over the last hour of 5-minute buckets.
-export function pressureTrend(buckets: Bucket[]): string {
-  const pts = buckets.filter((b) => b.pressure_pa !== null);
-  const now = pts.at(-1)?.pressure_pa;
-  const before = pts.at(-13)?.pressure_pa;
-  if (now == null || before == null) return 'trend after an hour';
-  const d = (now - before) / 100;
-  if (Math.abs(d) < 0.5) return 'steady over 1 h';
-  return `${d > 0 ? 'rising' : 'falling'} ${Math.abs(d).toFixed(1)} hPa / h`;
-}
 
 export function renderReadings(r: Reading | null, trend: string): void {
   const tone = (anchor: string, t: string) => {
@@ -35,22 +14,22 @@ export function renderReadings(r: Reading | null, trend: string): void {
   };
   if (!r) {
     for (const id of ['v-temp', 'v-rain', 'v-pressure', 'v-air']) el(id).textContent = '—';
-    el('s-temp').textContent = 'Humidity —';
-    el('s-rain').textContent = 'sensor —';
+    el('s-temp').textContent = 'Umiditate —';
+    el('s-rain').textContent = 'senzor —';
     el('s-pressure').textContent = '—';
-    el('s-air').textContent = 'sensor —';
+    el('s-air').textContent = 'senzor —';
     return;
   }
   const v = toVisuals(r);
-  el('v-temp').textContent = r.temp_c === null ? '—' : `${r.temp_c.toFixed(1)} °C`;
-  el('s-temp').textContent = `Humidity ${r.humidity === null ? '—' : `${r.humidity.toFixed(0)} %`}`;
+  el('v-temp').textContent = r.temp_c === null ? '—' : `${formatNumber(r.temp_c, 1)} °C`;
+  el('s-temp').textContent = `Umiditate ${r.humidity === null ? '—' : `${formatNumber(r.humidity, 0)} %`}`;
   el('v-rain').textContent = describeRain(v.rain);
-  el('s-rain').textContent = `sensor ${r.rain_raw}`;
+  el('s-rain').textContent = `senzor ${r.rain_raw}`;
   tone('roof', v.rain >= 0.06 ? 'rain' : '');
-  el('v-pressure').textContent = r.pressure_pa === null ? '—' : `${num(r.pressure_pa / 100, 0)} hPa`;
-  el('s-pressure').textContent = r.pressure_pa === null ? 'sensor not responding' : trend;
-  el('v-air').textContent = r.air_warming ? 'Warming up' : describeAir(v.haze);
-  el('s-air').textContent = r.air_warming ? 'settles in about a minute' : `sensor ${r.air_raw}`;
+  el('v-pressure').textContent = r.pressure_pa === null ? '—' : `${formatNumber(r.pressure_pa / 100, 0)} hPa`;
+  el('s-pressure').textContent = r.pressure_pa === null ? 'senzorul nu răspunde' : trend;
+  el('v-air').textContent = r.air_warming ? 'Se încălzește' : describeAir(v.haze);
+  el('s-air').textContent = r.air_warming ? 'se stabilizează în circa un minut' : `senzor ${r.air_raw}`;
   tone('door', !r.air_warming && v.haze >= 0.6 ? 'smoke' : '');
 }
 

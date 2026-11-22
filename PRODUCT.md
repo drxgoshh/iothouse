@@ -10,6 +10,10 @@ web
 
 Vite + TypeScript + three.js + uPlot + supabase-js, deployed on Vercel (user's decision, in docs/superpowers/specs/2026-11-22-iothouse-design.md).
 
+## Language
+
+The web interface is in Romanian (ro-RO): decimal comma, no thousands separator, Romanian dates. The firmware setup portal page is still English.
+
 ## Users
 
 The builder, plus people who look at the finished project (project showcase). Mostly viewed on a phone, in portrait. Nobody needs to log in.
