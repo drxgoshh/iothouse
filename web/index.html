@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b2224" />
+    <title>IoT House</title>
+    <link rel="preload" href="/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-semi-condensed-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="titleblock">
+        <div>
+          <h1>IoT House</h1>
+          <p class="tb-sub">Model house, live elevation</p>
+        </div>
+        <div class="status" id="status" data-state="waiting" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="status-text">Waiting for first reading</span>
+          <time class="status-time" id="status-time"></time>
+        </div>
+      </header>
+
+      <section class="stage" id="stage" aria-label="Live 3D model of the house with sensor readings">
+        <canvas id="house" role="img" aria-label="3D model of the house"></canvas>
+        <svg class="leaders" id="leaders" aria-hidden="true">
+          <g id="leader-lines"></g>
+        </svg>
+
+        <div class="callout" data-anchor="window" data-slot="tl">
+          <span class="co-name">Temperature</span>
+          <span class="co-value" id="v-temp">—</span>
+          <span class="co-sub" id="s-temp">Humidity —</span>
+        </div>
+        <div class="callout" data-anchor="roof" data-slot="tr">
+          <span class="co-name">Rain</span>
+          <span class="co-value" id="v-rain">—</span>
+          <span class="co-sub" id="s-rain">sensor —</span>
+        </div>
+        <div class="callout" data-anchor="base" data-slot="br">
+          <span class="co-name">Pressure</span>
+          <span class="co-value" id="v-pressure">—</span>
+          <span class="co-sub" id="s-pressure">—</span>
+        </div>
+        <div class="callout" data-anchor="door" data-slot="bl">
+          <span class="co-name">Air quality</span>
+          <span class="co-value" id="v-air">—</span>
+          <span class="co-sub" id="s-air">sensor —</span>
+        </div>
+
+        <p class="stage-fallback" id="stage-fallback" hidden>
+          This browser could not start 3D graphics, so the model is hidden. The readings above still update.
+        </p>
+      </section>
+
+      <section class="plate" aria-labelledby="h-today">
+        <div class="plate-head">
+          <h2 id="h-today">Today</h2>
+          <div class="tabs" id="tabs" role="group" aria-label="Reading to chart"></div>
+        </div>
+        <div class="chart" id="chart-today"></div>
+      </section>
+
+      <section class="plate" aria-labelledby="h-daily">
+        <div class="plate-head">
+          <h2 id="h-daily">Daily history</h2>
+          <p class="plate-note">Median per day, shaded between the day's low and high</p>
+        </div>
+        <div class="chart" id="chart-daily"></div>
+      </section>
+
+      <footer class="notes">
+        <p>Air quality and rain are raw sensor values from the house, not calibrated units. Today is shown in 5-minute averages; each day is rolled up to one row just after midnight UTC.</p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
