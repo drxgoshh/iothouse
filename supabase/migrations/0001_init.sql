@@ -35,8 +35,10 @@ alter table readings_daily enable row level security;
 create policy anon_insert_live on readings_live for insert to anon with check (true);
 create policy anon_select_live on readings_live for select to anon using (true);
 create policy anon_select_daily on readings_daily for select to anon using (true);
-revoke update, delete, truncate on readings_live from anon;
-revoke insert, update, delete, truncate on readings_daily from anon;
+revoke all on readings_live from anon;
+grant select, insert on readings_live to anon;
+revoke all on readings_daily from anon;
+grant select on readings_daily to anon;
 
 create view readings_live_5min with (security_invoker = true) as
 select
@@ -50,6 +52,7 @@ from readings_live
 where ts >= (date_trunc('day', now() at time zone 'utc') at time zone 'utc')
 group by 1
 order by 1;
+revoke all on readings_live_5min from anon;
 grant select on readings_live_5min to anon;
 
 create function rollup_day(d date) returns void
