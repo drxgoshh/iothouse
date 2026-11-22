@@ -18,10 +18,15 @@ static DHT dht(PIN_DHT, DHT11);
 static Adafruit_BMP085 bmp;
 static bool bmpOk = false;
 
-static int readAnalogMean(uint8_t pin) {
-  long sum = 0;
-  for (int i = 0; i < 8; i++) sum += analogRead(pin);
-  return static_cast<int>(sum / 8);
+// Median of 15 reads spread over ~22 ms: the ESP32 ADC drops to 0 for a moment while WiFi
+// transmits, and a median ignores those samples where a mean would be dragged down.
+static int readAnalogMedian(uint8_t pin) {
+  int samples[15];
+  for (int i = 0; i < 15; i++) {
+    samples[i] = analogRead(pin);
+    delayMicroseconds(1500);
+  }
+  return medianOf(samples, 15);
 }
 
 void sensorsBegin() {
@@ -45,10 +50,10 @@ Reading sensorsRead(uint32_t uptime_ms) {
   r.humidity = dht.readHumidity();   // NAN on failure
   if (!bmpOk) bmpOk = bmp.begin();  // retry: the sensor may not have been ready at boot
   r.pressure_pa = bmpOk ? static_cast<float>(bmp.readPressure()) : NAN;
-  r.air_raw = readAnalogMean(PIN_AIR);
+  r.air_raw = readAnalogMedian(PIN_AIR);
   digitalWrite(PIN_RAIN_PWR, HIGH);
   delay(100);  // the module needs time to settle after power-up
-  r.rain_raw = readAnalogMean(PIN_RAIN);
+  r.rain_raw = readAnalogMedian(PIN_RAIN);
   digitalWrite(PIN_RAIN_PWR, LOW);
   r.air_warming = isAirWarming(uptime_ms);
   if (sanitize(r).pressureBad) bmpOk = false;  // the library returns garbage on I2C errors: re-check the chip next tick

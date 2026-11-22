@@ -56,3 +56,17 @@ SanitizeResult sanitize(Reading& r) {
   if (!std::isnan(r.humidity) && (r.humidity < 0.0f || r.humidity > 100.0f)) r.humidity = NAN;
   return res;
 }
+
+int medianOf(int* values, size_t n) {
+  if (n == 0) return 0;
+  for (size_t i = 1; i < n; i++) {  // insertion sort: n is tiny
+    int key = values[i];
+    size_t j = i;
+    while (j > 0 && values[j - 1] > key) {
+      values[j] = values[j - 1];
+      j--;
+    }
+    values[j] = key;
+  }
+  return values[n / 2];
+}

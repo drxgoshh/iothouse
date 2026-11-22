@@ -91,6 +91,20 @@ void test_sanitize_keeps_real_zero_degrees_with_real_humidity() {
   TEST_ASSERT_EQUAL_FLOAT(0.0f, r.temp_c);
 }
 
+void test_median_ignores_a_burst_of_zero_samples() {
+  int v[15] = {190, 0, 191, 189, 0, 192, 190, 0, 188, 191, 190, 0, 189, 190, 192};  // 4 glitched samples
+  TEST_ASSERT_EQUAL(190, medianOf(v, 15));
+}
+void test_median_of_clean_samples_is_the_middle_value() {
+  int v[5] = {5, 1, 3, 2, 4};
+  TEST_ASSERT_EQUAL(3, medianOf(v, 5));
+}
+void test_median_of_one_sample_is_that_sample_and_of_none_is_zero() {
+  int one[1] = {42};
+  TEST_ASSERT_EQUAL(42, medianOf(one, 1));
+  TEST_ASSERT_EQUAL(0, medianOf(nullptr, 0));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_all_fields_present);
@@ -98,6 +112,9 @@ int main() {
   RUN_TEST(test_warming_flag_is_serialized);
   RUN_TEST(test_small_buffer_returns_zero);
   RUN_TEST(test_warmup_boundary);
+  RUN_TEST(test_median_ignores_a_burst_of_zero_samples);
+  RUN_TEST(test_median_of_clean_samples_is_the_middle_value);
+  RUN_TEST(test_median_of_one_sample_is_that_sample_and_of_none_is_zero);
   RUN_TEST(test_sanitize_keeps_good_readings);
   RUN_TEST(test_sanitize_drops_garbage_pressure_and_flags_the_sensor);
   RUN_TEST(test_sanitize_missing_pressure_is_not_bad);
