@@ -1,0 +1,7 @@
+{
+  "name": "iothouse-supabase-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run" },
+  "devDependencies": { "@electric-sql/pglite": "^0.3.0", "vitest": "^3.0.0" }
+}
